@@ -154,7 +154,16 @@ kubectl exec pod-pvc-dinamico -- cat /dados/log.txt
 
 No provisionamento estático o administrador cria o PV manualmente e o PVC é vinculado a ele.
 
-### 2.1. Criar o PV
+### 2.1. Criar o diretório no nó do Minikube
+
+Com `hostPath` o diretório precisa existir previamente no nó onde o pod será agendado. No Minikube com 2 nós, crie o diretório em ambos para garantir que o pod funcione independente de onde for agendado:
+
+```bash
+minikube ssh -- sudo mkdir -p /mnt/dados-estaticos
+minikube ssh -n minikube-m02 -- sudo mkdir -p /mnt/dados-estaticos
+```
+
+### 2.2. Criar o PV
 
 ```yaml
 # pv-estatico.yaml
@@ -522,7 +531,7 @@ spec:
   containers:
   - name: produtor
     image: busybox:1.36
-    command: ["sh", "-c", "while true; do echo "$(date) - evento" >> /logs/app.log; sleep 3; done"]
+    command: ["sh", "-c", "while true; do date >> /logs/app.log; sleep 3; done"]
     volumeMounts:
     - name: logs
       mountPath: /logs
